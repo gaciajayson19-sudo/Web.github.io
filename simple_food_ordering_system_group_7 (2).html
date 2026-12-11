@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple Food Ordering System - Group 7</title>
+  <!-- Load Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Load Google Font: Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans min-h-screen flex flex-col">
+
+  <!-- Top Header Banner with Group 7 & Members -->
+  <header class="bg-gradient-to-r from-indigo-900 via-slate-900 to-indigo-950 text-white shadow-lg">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 border border-indigo-400/30 text-indigo-200 text-xs font-semibold tracking-wider uppercase mb-2">
+            <span>Final Examination Project</span>
+            <span>•</span>
+            <span>Group 7</span>
+          </div>
+          <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+            SIMPLE FOOD ORDERING SYSTEM
+          </h1>
+          <p class="text-slate-300 text-sm mt-1">
+            Interactive Point-of-Sale &amp; Receipt Generator (C# Windows Forms Web Edition)
+          </p>
+        </div>
+
+        <!-- Group 7 Members Badge Card -->
+        <div class="bg-white/10 backdrop-blur-sm border border-white/15 rounded-2xl p-3.5 sm:p-4">
+          <div class="text-xs font-bold uppercase tracking-wider text-indigo-300 mb-1.5">
+            Group 7 Members
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-1 text-xs sm:text-sm font-medium text-white">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>MITSUWE J. ILLUSTRISIMO</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>NOVA SANTILLAN</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>RJ ESCALA</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <span>JERSON VALENDEZ</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs: POS Application vs C# Source Code & Concepts -->
+      <div class="flex flex-wrap gap-2 mt-5 pt-4 border-t border-white/10">
+        <button
+          id="tabPosBtn"
+          onclick="switchTab('pos')"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-950 shadow-sm transition cursor-pointer"
+        >
+          Food Ordering App
+        </button>
+        <button
+          id="tabCodeBtn"
+          onclick="switchTab('code')"
+          class="px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-indigo-100 hover:bg-white/20 transition cursor-pointer"
+        >
+          View C# Source Code &amp; OOP Concepts
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Inline Notification Banner (Replaces native alert()) -->
+  <div id="notificationContainer" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 mt-4 hidden">
+    <div id="notificationBox" class="rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-sm transition-all">
+      <div class="flex items-start gap-3">
+        <span id="notificationIcon" class="text-lg font-bold leading-none mt-0.5">!</span>
+        <div>
+          <h3 id="notificationTitle" class="text-sm font-bold">Notice</h3>
+          <p id="notificationMessage" class="text-sm mt-0.5"></p>
+        </div>
+      </div>
+      <button
+        onclick="hideNotification()"
+        class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-black/5 hover:bg-black/10 transition cursor-pointer"
+      >
+        Dismiss
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN VIEW 1: POS APPLICATION -->
+  <main id="posView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+      <!-- Left & Middle Column: Menu Items + Order & Payment Form (7 cols on lg) -->
+      <div class="lg:col-span-7 space-y-6">
+
+        <!-- Section 1: Menu Items & Prices -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">1. Menu Items &amp; Prices</h2>
+              <p class="text-xs text-slate-500">Click any food card below or choose from the dropdown menu</p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-semibold">
+              5 Items Available
+            </span>
+          </div>
+
+          <!-- Interactive Menu Cards Grid -->
+          <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- Populated dynamically via JS -->
+          </div>
+        </section>
+
+        <!-- Section 2: Order & Payment Details -->
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <h2 class="text-lg font-bold text-slate-900 mb-4">2. Order &amp; Payment Details</h2>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Food Item Dropdown -->
+            <div>
+              <label for="foodSelect" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Food Item
+              </label>
+              <select
+                id="foodSelect"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              >
+                <!-- Populated dynamically via JS -->
+              </select>
+            </div>
+
+            <!-- Auto-filled Unit Price -->
+            <div>
+              <label for="unitPriceInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Unit Price
+              </label>
+              <input
+                type="text"
+                id="unitPriceInput"
+                readonly
+                value="₱50.00"
+                class="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm font-semibold text-slate-700 cursor-not-allowed"
+              />
+            </div>
+
+            <!-- Quantity Input -->
+            <div>
+              <label for="quantityInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Quantity <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                id="quantityInput"
+                min="1"
+                step="1"
+                placeholder="Enter quantity (e.g., 2)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <!-- Auto-calculated Total Amount -->
+            <div>
+              <label for="totalAmountInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Total Amount (Auto-Calculated)
+              </label>
+              <input
+                type="text"
+                id="totalAmountInput"
+                readonly
+                value="₱0.00"
+                class="w-full rounded-xl border border-indigo-200 bg-indigo-50/70 px-3.5 py-2.5 text-base font-extrabold text-indigo-900 cursor-not-allowed"
+              />
+            </div>
+
+            <!-- Cash Payment Input -->
+            <div>
+              <label for="cashPaymentInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Cash Payment (₱) <span class="text-rose-500">*</span>
+              </label>
+              <input
+                type="number"
+                id="cashPaymentInput"
+                min="0"
+                step="0.01"
+                placeholder="Enter cash amount (e.g., 200)"
+                class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm font-medium text-slate-900 focus:border-indigo-600 focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
+              />
+            </div>
+
+            <!-- Calculated Change -->
+            <div>
+              <label for="changeInput" class="block text-sm font-semibold text-slate-700 mb-1.5">
+                Change
+              </label>
+              <input
+                type="text"
+                id="changeInput"
+                readonly
+                placeholder="₱0.00"
+                class="w-full rounded-xl border border-emerald-200 bg-emerald-50/80 px-3.5 py-2.5 text-base font-extrabold text-emerald-800 cursor-not-allowed"
+              />
+            </div>
+          </div>
+
+          <!-- Functional Action Buttons -->
+          <div class="mt-6 pt-5 border-t border-slate-200">
+            <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5">
+              <button
+                type="button"
+                id="btnCalculate"
+                onclick="handleCalculate()"
+                class="px-4 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Calculate
+              </button>
+              <button
+                type="button"
+                id="btnSave"
+                onclick="handleSaveReceipt()"
+                class="px-4 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Save Receipt
+              </button>
+              <button
+                type="button"
+                id="btnRetrieve"
+                onclick="handleRetrieveReceipt()"
+                class="px-4 py-3 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Retrieve Receipt
+              </button>
+              <button
+                type="button"
+                id="btnClear"
+                onclick="handleClear()"
+                class="px-4 py-3 rounded-xl bg-slate-600 hover:bg-slate-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Clear
+              </button>
+              <button
+                type="button"
+                id="btnExit"
+                onclick="openExitModal()"
+                class="col-span-2 sm:col-span-1 px-4 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 active:scale-[0.99] text-white text-sm font-bold shadow-sm transition cursor-pointer"
+              >
+                Exit
+              </button>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right Column: Transaction Receipt Display (5 cols on lg) -->
+      <div class="lg:col-span-5">
+        <section class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-lg font-bold text-slate-900">3. Transaction Receipt</h2>
+              <p class="text-xs text-slate-500">Simulates <code class="font-mono text-indigo-600">TransactionReceipt.txt</code> output</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="downloadReceiptTxtFile()"
+                class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold transition cursor-pointer"
+                title="Download current receipt view as .txt file"
+              >
+                Download .txt
+              </button>
+              <button
+                type="button"
+                onclick="clearSavedHistory()"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition cursor-pointer"
+                title="Clear saved file history"
+              >
+                Wipe File
+              </button>
+            </div>
+          </div>
+
+          <!-- Monospace Receipt Paper View -->
+          <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800 shadow-inner">
+            <pre
+              id="receiptDisplay"
+              class="font-mono text-xs sm:text-[13px] leading-relaxed text-emerald-300 whitespace-pre-wrap overflow-x-auto min-h-[380px] max-h-[480px] overflow-y-auto"
+            >==========================================
+      GROUP 7 FOOD ORDERING RECEIPT       
+==========================================
+Members:
+ - MITSUWE J. ILLUSTRISIMO
+ - NOVA SANTILLAN
+ - RJ ESCALA
+ - JERSON VALENDEZ
+------------------------------------------
+Status: Ready for order.
+
+Select a food item, enter quantity and
+cash payment, then click [Calculate].
+==========================================</pre>
+          </div>
+
+          <!-- Saved Receipts Counter Footer -->
+          <div class="mt-3 flex items-center justify-between text-xs text-slate-500">
+            <span id="savedCountLabel">Saved Receipts in File: 0</span>
+            <span>Currency: Philippine Peso (₱)</span>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <!-- MAIN VIEW 2: C# SOURCE CODE & OOP CONCEPTS REFERENCE -->
+  <section id="codeView" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 hidden">
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6 space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-200 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-slate-900">C# Windows Forms Source Code &amp; Concepts Applied</h2>
+          <p class="text-sm text-slate-600 mt-1">
+            Prepared by <strong class="text-slate-900">Group 7</strong> (Mitsuwe J. Illustrisimo, Nova Santillan, RJ Escala, Jerson Valendez) for system demonstration &amp; oral defense.
+          </p>
+        </div>
+        <button
+          type="button"
+          onclick="copyCSharpCode()"
+          class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer self-start sm:self-auto"
+        >
+          Copy C# Code
+        </button>
+      </div>
+
+      <!-- OOP Concepts Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">1. Classes &amp; Objects</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Defined the <code class="font-mono font-semibold">FoodOrder</code> class in <code class="font-mono">FoodOrder.cs</code> and instantiated <code class="font-mono">_currentOrder</code> in <code class="font-mono">Form1.cs</code>.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">2. Constructors &amp; Encapsulation</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Implemented default and overloaded constructors with private fields (<code class="font-mono">_unitPrice</code>, <code class="font-mono">_quantity</code>) protected by validated C# properties.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">3. Polymorphism (Overloading)</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Overloaded <code class="font-mono font-semibold">CalculateTotal()</code> with 0, 2, and 3 parameters for standard, auto-preview, and discounted calculations.
+          </p>
+        </div>
+        <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-700">4. Exception Handling &amp; File I/O</h3>
+          <p class="text-xs text-slate-600 mt-1.5 leading-relaxed">
+            Uses <code class="font-mono">try-catch</code> blocks for invalid/insufficient payment and <code class="font-mono">File.AppendAllText</code> / <code class="font-mono">File.ReadAllText</code> for <code class="font-mono">TransactionReceipt.txt</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- C# Code Block -->
+      <div class="bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-800">
+        <div class="flex items-center justify-between text-xs text-slate-400 pb-3 mb-3 border-b border-slate-800">
+          <span class="font-mono">FoodOrder.cs &amp; Form1.cs (C# Windows Forms)</span>
+          <span>.NET Framework 4.7.2</span>
+        </div>
+        <pre id="csharpSourceBlock" class="font-mono text-xs text-slate-200 overflow-x-auto max-h-[500px] overflow-y-auto leading-relaxed">using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Windows.Forms;
+
+namespace SimpleFoodOrderingApp
+{
+    // 1. Classes &amp; Objects, Constructors, Encapsulation, Polymorphism
+    public class FoodOrder
+    {
+        private string _foodItem;
+        private decimal _unitPrice;
+        private int _quantity;
+        private decimal _cashPayment;
+
+        public string FoodItem
+        {
+            get =&gt; _foodItem;
+            set =&gt; _foodItem = string.IsNullOrWhiteSpace(value)
+                ? throw new ArgumentException("Please select a valid food item.") : value;
+        }
+
+        public decimal UnitPrice
+        {
+            get =&gt; _unitPrice;
+            set =&gt; _unitPrice = value &lt;= 0
+                ? throw new ArgumentException("Unit price must be greater than zero.") : value;
+        }
+
+        public int Quantity
+        {
+            get =&gt; _quantity;
+            set =&gt; _quantity = value &lt;= 0
+                ? throw new ArgumentException("Quantity must be at least 1.") : value;
+        }
+
+        public decimal CashPayment
+        {
+            get =&gt; _cashPayment;
+            set =&gt; _cashPayment = value &lt; 0
+                ? throw new ArgumentException("Cash payment cannot be negative.") : value;
+        }
+
+        // Default Constructor
+        public FoodOrder() { }
+
+        // Overloaded Parameterized Constructor
+        public FoodOrder(string foodItem, decimal unitPrice, int quantity, decimal cashPayment)
+        {
+            FoodItem = foodItem;
+            UnitPrice = unitPrice;
+            Quantity = quantity;
+            CashPayment = cashPayment;
+        }
+
+        // Polymorphism (Method Overloading)
+        public decimal CalculateTotal() =&gt; UnitPrice * Quantity;
+        public decimal CalculateTotal(decimal unitPrice, int quantity) =&gt; unitPrice * quantity;
+        public decimal CalculateTotal(decimal unitPrice, int quantity, decimal discount)
+            =&gt; Math.Max(0, (unitPrice * quantity) - discount);
+
+        public decimal CalculateChange()
+        {
+            decimal total = CalculateTotal();
+            if (CashPayment &lt; total)
+                throw new InvalidOperationException($"Insufficient payment! Total is ₱{total:N2}.");
+            return CashPayment - total;
+        }
+
+        public string GenerateReceiptText()
+        {
+            return "==========================================\r\n" +
+                   "      GROUP 7 FOOD ORDERING RECEIPT       \r\n" +
+                   "==========================================\r\n" +
+                   "Members:\r\n" +
+                   " - MITSUWE J. ILLUSTRISIMO\r\n" +
+                   " - NOVA SANTILLAN\r\n" +
+                   " - RJ ESCALA\r\n" +
+                   " - JERSON VALENDEZ\r\n" +
+                   "------------------------------------------\r\n" +
+                   $"Food Item:    {FoodItem}\r\n" +
+                   $"Unit Price:   ₱{UnitPrice:N2}\r\n" +
+                   $"Quantity:     {Quantity}\r\n" +
+                   $"Total Amount: ₱{CalculateTotal():N2}\r\n" +
+                   $"Cash Payment: ₱{CashPayment:N2}\r\n" +
+                   $"Change:       ₱{CalculateChange():N2}\r\n" +
+                   "==========================================\r\n";
+        }
+    }
+}</pre>
+      </div>
+    </div>
+  </section>
+
+  <!-- Custom Exit Confirmation Modal (No browser confirm() or alert()) -->
+  <div
+    id="exitModal"
+    class="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs hidden items-center justify-center p-4"
+  >
+    <div class="bg-white rounded-2xl max-w-md w-full p-6 shadow-xl border border-slate-200">
+      <h3 class="text-lg font-bold text-slate-900">Exit Application?</h3>
+      <p class="text-sm text-slate-600 mt-2">
+        Are you sure you want to close the current ordering session? Any unsaved order inputs will be reset.
+      </p>
+      <div class="mt-6 flex items-center justify-end gap-3">
+        <button
+          type="button"
+          onclick="closeExitModal()"
+          class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold transition cursor-pointer"
+        >
+          Cancel
+        </button>
+        <button
+          type="button"
+          onclick="confirmExitSession()"
+          class="px-4 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-sm font-semibold shadow-sm transition cursor-pointer"
+        >
+          Yes, Exit Session
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session Closed Screen Overlay -->
+  <div
+    id="sessionClosedScreen"
+    class="fixed inset-0 z-50 bg-slate-900 text-white hidden items-center justify-center p-6 text-center"
+  >
+    <div class="max-w-md space-y-4">
+      <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-500/20 border border-indigo-400/30 text-indigo-300 text-2xl font-bold">
+        G7
+      </div>
+      <h2 class="text-2xl font-extrabold">Application Closed</h2>
+      <p class="text-sm text-slate-300">
+        Thank you for using the Simple Food Ordering System by <strong>Group 7</strong> (Mitsuwe J. Illustrisimo, Nova Santillan, RJ Escala, Jerson Valendez).
+      </p>
+      <button
+        type="button"
+        onclick="reopenSession()"
+        class="px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-bold shadow-md transition cursor-pointer"
+      >
+        Restart Application
+      </button>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-white border-t border-slate-200 py-4 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>Simple Food Ordering System • Final Examination Project</span>
+      <span class="font-semibold text-slate-700">Group 7: Illustrisimo • Santillan • Escala • Valendez</span>
+    </div>
+  </footer>
+
+  <!-- Application Logic (Mirrors C# OOP FoodOrder Class & Event-Driven Form1) -->
+  <script>
+    // =========================================================================
+    // 1. FoodOrder Class (Mirrors C# Classes, Constructors, Encapsulation,
+    //    and Polymorphism / Method Overloading)
+    // =========================================================================
+    class FoodOrder {
+      constructor(foodItem = "None", unitPrice = 0, quantity = 0, cashPayment = 0) {
+        this._foodItem = foodItem;
+        this._unitPrice = unitPrice;
+        this._quantity = quantity;
+        this._cashPayment = cashPayment;
+      }
+
+      get foodItem() {
+        return this._foodItem;
+      }
+      set foodItem(value) {
+        if (!value || value.trim() === "") {
+          throw new Error("Please select a valid food item.");
+        }
+        this._foodItem = value;
+      }
+
+      get unitPrice() {
+        return this._unitPrice;
+      }
+      set unitPrice(value) {
+        if (isNaN(value) || value <= 0) {
+          throw new Error("Unit price must be greater than zero.");
+        }
+        this._unitPrice = Number(value);
+      }
+
+      get quantity() {
+        return this._quantity;
+      }
+      set quantity(value) {
+        if (!Number.isInteger(value) || value <= 0) {
+          throw new Error("Please enter a valid positive whole number for Quantity.");
+        }
+        this._quantity = value;
+      }
+
+      get cashPayment() {
+        return this._cashPayment;
+      }
+      set cashPayment(value) {
+        if (isNaN(value) || value < 0) {
+          throw new Error("Please enter a valid numeric amount for Cash Payment.");
+        }
+        this._cashPayment = Number(value);
+      }
+
+      // Polymorphic-style CalculateTotal supporting optional explicit arguments
+      calculateTotal(unitPrice = this._unitPrice, quantity = this._quantity) {
+        return unitPrice * quantity;
+      }
+
+      // Calculate Change & validate sufficient cash payment
+      calculateChange() {
+        const total = this.calculateTotal();
+        if (this._cashPayment < total) {
+          throw new Error(
+            `Insufficient payment! Total amount is ₱${formatCurrency(total)}, but cash payment is only ₱${formatCurrency(this._cashPayment)}.`
+          );
+        }
+        return this._cashPayment - total;
+      }
+
+      // Format Receipt matching C# Sample Expected Output + Group 7 details
+      generateReceiptText() {
+        const total = this.calculateTotal();
+        const change = this.calculateChange();
+        const timestamp = new Date().toLocaleString("en-PH", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit",
+          hour: "2-digit",
+          minute: "2-digit",
+          second: "2-digit",
+        });
+
+        return [
+          "==========================================",
+          "      GROUP 7 FOOD ORDERING RECEIPT       ",
+          "==========================================",
+          "Members:",
+          " - MITSUWE J. ILLUSTRISIMO",
+          " - NOVA SANTILLAN",
+          " - RJ ESCALA",
+          " - JERSON VALENDEZ",
+          "------------------------------------------",
+          `Date/Time:    ${timestamp}`,
+          `Food Item:    ${this._foodItem}`,
+          `Unit Price:   ₱${formatCurrency(this._unitPrice)}`,
+          `Quantity:     ${this._quantity}`,
+          `Total Amount: ₱${formatCurrency(total)}`,
+          `Cash Payment: ₱${formatCurrency(this._cashPayment)}`,
+          `Change:       ₱${formatCurrency(change)}`,
+          "==========================================",
+        ].join("\n");
+      }
+    }
+
+    // =========================================================================
+    // 2. Menu Data & Application State
+    // =========================================================================
+    const MENU_ITEMS = [
+      { id: "burger", name: "Burger", price: 50.0, tag: "Best Seller" },
+      { id: "chicken", name: "Fried Chicken", price: 85.0, tag: "Crispy" },
+      { id: "spaghetti", name: "Spaghetti", price: 65.0, tag: "Sweet Style" },
+      { id: "fries", name: "French Fries", price: 40.0, tag: "Snack" },
+      { id: "icedtea", name: "Iced Tea", price: 25.0, tag: "Drink" },
+    ];
+
+    const STORAGE_KEY = "group7_transaction_receipts_txt";
+    let currentOrder = null;
+
+    // DOM Elements
+    const menuGrid = document.getElementById("menuGrid");
+    const foodSelect = document.getElementById("foodSelect");
+    const unitPriceInput = document.getElementById("unitPriceInput");
+    const quantityInput = document.getElementById("quantityInput");
+    const totalAmountInput = document.getElementById("totalAmountInput");
+    const cashPaymentInput = document.getElementById("cashPaymentInput");
+    const changeInput = document.getElementById("changeInput");
+    const receiptDisplay = document.getElementById("receiptDisplay");
+    const savedCountLabel = document.getElementById("savedCountLabel");
+
+    // Helper: Format numbers to Philippine Peso decimal string
+    function formatCurrency(amount) {
+      return Number(amount).toLocaleString("en-PH", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      });
+    }
+
+    // =========================================================================
+    // 3. Initialization & Event Listeners (Form1_Load & Event-Driven UI)
+    // =========================================================================
+    function initApp() {
+      // Populate Dropdown
+      foodSelect.innerHTML = "";
+      MENU_ITEMS.forEach((item) => {
+        const option = document.createElement("option");
+        option.value = item.name;
+        option.textContent = `${item.name} — ₱${formatCurrency(item.price)}`;
+        foodSelect.appendChild(option);
+      });
+
+      renderMenuCards();
+      syncSelectedFood();
+      updateSavedReceiptsCount();
+
+      // Event Listeners
+      foodSelect.addEventListener("change", () => {
+        syncSelectedFood();
+        autoCalculateTotal();
+      });
+
+      quantityInput.addEventListener("input", () => {
+        autoCalculateTotal();
+      });
+    }
+
+    // Render Interactive Menu Cards
+    function renderMenuCards() {
+      const selectedName = foodSelect.value;
+      menuGrid.innerHTML = "";
+
+      MENU_ITEMS.forEach((item) => {
+        const isSelected = item.name === selectedName;
+        const card = document.createElement("button");
+        card.type = "button";
+        card.onclick = () => {
+          foodSelect.value = item.name;
+          syncSelectedFood();
+          autoCalculateTotal();
+        };
+
+        card.className = isSelected
+          ? "text-left p-3.5 rounded-xl border-2 border-indigo-600 bg-indigo-50/70 shadow-xs transition cursor-pointer"
+          : "text-left p-3.5 rounded-xl border border-slate-200 bg-slate-50/50 hover:border-indigo-300 hover:bg-white transition cursor-pointer";
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md ${
+              isSelected ? "bg-indigo-600 text-white" : "bg-slate-200 text-slate-700"
+            }">${item.tag}</span>
+            <span class="text-sm font-extrabold text-indigo-900">₱${formatCurrency(item.price)}</span>
+          </div>
+          <div class="mt-2 font-bold text-sm text-slate-900">${item.name}</div>
+        `;
+        menuGrid.appendChild(card);
+      });
+    }
+
+    // Sync Unit Price & Menu Card Highlight on Food Item Selection
+    function syncSelectedFood() {
+      const selectedItem = MENU_ITEMS.find((m) => m.name === foodSelect.value);
+      if (selectedItem) {
+        unitPriceInput.value = `₱${formatCurrency(selectedItem.price)}`;
+      }
+      renderMenuCards();
+    }
+
+    // Automatically Calculate Total Amount as User Enters Quantity
+    function autoCalculateTotal() {
+      const selectedItem = MENU_ITEMS.find((m) => m.name === foodSelect.value);
+      const qtyRaw = quantityInput.value.trim();
+
+      if (!selectedItem || qtyRaw === "") {
+        totalAmountInput.value = "₱0.00";
+        return;
+      }
+
+      const qty = Number(qtyRaw);
+      if (Number.isInteger(qty) && qty > 0) {
+        const helperOrder = new FoodOrder();
+        const total = helperOrder.calculateTotal(selectedItem.price, qty);
+        totalAmountInput.value = `₱${formatCurrency(total)}`;
+      } else {
+        totalAmountInput.value = "₱0.00";
+      }
+    }
+
+    // =========================================================================
+    // 4. Button Handlers: Calculate, Save, Retrieve, Clear, Exit
+    // =========================================================================
+    function handleCalculate() {
+      hideNotification();
+      try {
+        const selectedItem = MENU_ITEMS.find((m) => m.name === foodSelect.value);
+        if (!selectedItem) {
+          throw new Error("Please select a food item.");
+        }
+
+        const qtyRaw = quantityInput.value.trim();
+        if (qtyRaw === "" || !Number.isInteger(Number(qtyRaw)) || Number(qtyRaw) <= 0) {
+          throw new Error("Please enter a valid positive whole number for Quantity.");
+        }
+
+        const cashRaw = cashPaymentInput.value.trim();
+        if (cashRaw === "" || isNaN(Number(cashRaw)) || Number(cashRaw) < 0) {
+          throw new Error("Please enter a valid numeric amount for Cash Payment.");
+        }
+
+        const order = new FoodOrder();
+        order.foodItem = selectedItem.name;
+        order.unitPrice = selectedItem.price;
+        order.quantity = Number(qtyRaw);
+        order.cashPayment = Number(cashRaw);
+
+        const total = order.calculateTotal();
+        const change = order.calculateChange();
+
+        currentOrder = order;
+        totalAmountInput.value = `₱${formatCurrency(total)}`;
+        changeInput.value = `₱${formatCurrency(change)}`;
+        receiptDisplay.textContent = order.generateReceiptText();
+
+        showNotification(
+          "success",
+          "Calculation Successful",
+          `Total Amount: ₱${formatCurrency(total)} | Change: ₱${formatCurrency(change)}`
+        );
+      } catch (err) {
+        currentOrder = null;
+        changeInput.value = "";
+        showNotification("error", "Invalid Input or Insufficient Payment", err.message);
+      }
+    }
+
+    // Save Receipt to localStorage (simulating TransactionReceipt.txt) & download .txt
+    function handleSaveReceipt() {
+      hideNotification();
+      try {
+        if (!currentOrder) {
+          // Attempt calculation first if not yet calculated
+          handleCalculate();
+          if (!currentOrder) return;
+        }
+
+        // Re-validate payment sufficiency
+        currentOrder.calculateChange();
+
+        const receiptText = currentOrder.generateReceiptText();
+        const existingHistory = localStorage.getItem(STORAGE_KEY) || "";
+        const updatedHistory = existingHistory
+          ? existingHistory + "\n\n" + receiptText
+          : receiptText;
+
+        localStorage.setItem(STORAGE_KEY, updatedHistory);
+        updateSavedReceiptsCount();
+
+        // Trigger .txt file download to match text file requirement
+        triggerTxtDownload("TransactionReceipt.txt", updatedHistory);
+
+        showNotification(
+          "success",
+          "Receipt Saved to Text File",
+          "Transaction receipt saved and downloaded as TransactionReceipt.txt."
+        );
+      } catch (err) {
+        showNotification("error", "Unable to Save Receipt", err.message);
+      }
+    }
+
+    // Retrieve Saved Receipts from localStorage
+    function handleRetrieveReceipt() {
+      hideNotification();
+      const savedData = localStorage.getItem(STORAGE_KEY);
+
+      if (!savedData || savedData.trim() === "") {
+        showNotification(
+          "warning",
+          "No Saved Receipts Found",
+          "TransactionReceipt.txt is currently empty. Calculate and save an order first."
+        );
+        return;
+      }
+
+      receiptDisplay.textContent = savedData;
+      showNotification(
+        "info",
+        "Saved Receipts Retrieved",
+        "Loaded all saved transaction records from TransactionReceipt.txt."
+      );
+    }
+
+    // Clear All Fields
+    function handleClear() {
+      hideNotification();
+      foodSelect.selectedIndex = 0;
+      syncSelectedFood();
+      quantityInput.value = "";
+      totalAmountInput.value = "₱0.00";
+      cashPaymentInput.value = "";
+      changeInput.value = "";
+      currentOrder = null;
+
+      receiptDisplay.textContent = [
+        "==========================================",
+        "      GROUP 7 FOOD ORDERING RECEIPT       ",
+        "==========================================",
+        "Members:",
+        " - MITSUWE J. ILLUSTRISIMO",
+        " - NOVA SANTILLAN",
+        " - RJ ESCALA",
+        " - JERSON VALENDEZ",
+        "------------------------------------------",
+        "Status: Fields cleared. Ready for new order.",
+        "==========================================",
+      ].join("\n");
+
+      quantityInput.focus();
+    }
+
+    // Download whatever is currently displayed in the Receipt panel as .txt
+    function downloadReceiptTxtFile() {
+      const content = receiptDisplay.textContent;
+      triggerTxtDownload("TransactionReceipt.txt", content);
+      showNotification(
+        "info",
+        "File Downloaded",
+        "Downloaded current receipt view as TransactionReceipt.txt."
+      );
+    }
+
+    function triggerTxtDownload(filename, textContent) {
+      const blob = new Blob([textContent], { type: "text/plain;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function updateSavedReceiptsCount() {
+      const savedData = localStorage.getItem(STORAGE_KEY) || "";
+      const count = (savedData.match(/GROUP 7 FOOD ORDERING RECEIPT/g) || []).length;
+      savedCountLabel.textContent = `Saved Receipts in File: ${count}`;
+    }
+
+    function clearSavedHistory() {
+      localStorage.removeItem(STORAGE_KEY);
+      updateSavedReceiptsCount();
+      handleClear();
+      showNotification(
+        "info",
+        "Receipt File Wiped",
+        "All stored records in TransactionReceipt.txt have been cleared."
+      );
+    }
+
+    // =========================================================================
+    // 5. Notification Banner, Tabs & Exit Modal Controls
+    // =========================================================================
+    function showNotification(type, title, message) {
+      const container = document.getElementById("notificationContainer");
+      const box = document.getElementById("notificationBox");
+      const icon = document.getElementById("notificationIcon");
+      const titleEl = document.getElementById("notificationTitle");
+      const msgEl = document.getElementById("notificationMessage");
+
+      const styles = {
+        success: "bg-emerald-50 border-emerald-300 text-emerald-900",
+        error: "bg-rose-50 border-rose-300 text-rose-900",
+        warning: "bg-amber-50 border-amber-300 text-amber-900",
+        info: "bg-indigo-50 border-indigo-300 text-indigo-900",
+      };
+
+      const icons = {
+        success: "✓",
+        error: "✕",
+        warning: "!",
+        info: "i",
+      };
+
+      box.className = `rounded-2xl p-4 border flex items-start justify-between gap-3 shadow-sm transition-all ${styles[type] || styles.info}`;
+      icon.textContent = icons[type] || "i";
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+      container.classList.remove("hidden");
+    }
+
+    function hideNotification() {
+      document.getElementById("notificationContainer").classList.add("hidden");
+    }
+
+    function switchTab(tab) {
+      const posView = document.getElementById("posView");
+      const codeView = document.getElementById("codeView");
+      const tabPosBtn = document.getElementById("tabPosBtn");
+      const tabCodeBtn = document.getElementById("tabCodeBtn");
+
+      if (tab === "pos") {
+        posView.classList.remove("hidden");
+        codeView.classList.add("hidden");
+        tabPosBtn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-950 shadow-sm transition cursor-pointer";
+        tabCodeBtn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-indigo-100 hover:bg-white/20 transition cursor-pointer";
+      } else {
+        posView.classList.add("hidden");
+        codeView.classList.remove("hidden");
+        tabCodeBtn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-white text-indigo-950 shadow-sm transition cursor-pointer";
+        tabPosBtn.className = "px-4 py-2 rounded-xl text-sm font-semibold bg-white/10 text-indigo-100 hover:bg-white/20 transition cursor-pointer";
+      }
+    }
+
+    function copyCSharpCode() {
+      const codeText = document.getElementById("csharpSourceBlock").textContent;
+      const textarea = document.createElement("textarea");
+      textarea.value = codeText;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      document.body.removeChild(textarea);
+
+      showNotification(
+        "success",
+        "C# Code Copied",
+        "The C# FoodOrder class source code has been copied to your clipboard."
+      );
+    }
+
+    function openExitModal() {
+      const modal = document.getElementById("exitModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeExitModal() {
+      const modal = document.getElementById("exitModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function confirmExitSession() {
+      closeExitModal();
+      handleClear();
+      const closedScreen = document.getElementById("sessionClosedScreen");
+      closedScreen.classList.remove("hidden");
+      closedScreen.classList.add("flex");
+    }
+
+    function reopenSession() {
+      const closedScreen = document.getElementById("sessionClosedScreen");
+      closedScreen.classList.add("hidden");
+      closedScreen.classList.remove("flex");
+    }
+
+    // Start app on window load
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
